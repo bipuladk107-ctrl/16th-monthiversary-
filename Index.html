@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Paradox of Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #050105;
+  --bg-mid: #140610;
+  --bg-light: #2a0a1a;
+  --pink-glow: #ffb6c1;
+  --pink-bright: #ff6b9e;
+  --text-main: #fce4ec;
+  --text-muted: #b88b9b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  overflow: hidden; /* Hide main scrollbar */
+}
+
+/* ---------- INTRO ---------- */
+#intro {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-dark);
+  transition: opacity 2s ease, filter 2s ease;
+}
+#intro.fade-out { opacity: 0; filter: blur(10px); pointer-events: none; }
+.intro-text {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-style: italic; color: var(--text-main);
+  text-align: center; max-width: 80%; line-height: 1.6;
+  opacity: 0; transition: opacity 1s;
+}
+.intro-text.show { opacity: 1; }
+
+/* ---------- SCROLL STORYBOOK ---------- */
+#scroll-container {
+  position: fixed; inset: 0; z-index: 10;
+  height: 100vh; width: 100vw;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  opacity: 0; transition: opacity 2s ease;
+  /* Custom Scrollbar */
+  scrollbar-width: none; 
+}
+#scroll-container::-webkit-scrollbar { display: none; }
+#scroll-container.show { opacity: 1; }
+
+.page {
+  height: 100vh; width: 100vw;
+  scroll-snap-align: center;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative;
+}
+
+/* Twinkling background dust */
+.bg-star {
+  position: absolute; width: 2px; height: 2px; background: #fff;
+  border-radius: 50%; opacity: 0.3; animation: twinkle infinite alternate;
+}
+@keyframes twinkle { 0% { opacity: 0.1; transform: scale(0.8); } 100% { opacity: 0.7; transform: scale(1.2); } }
+
+/* ---------- PREMIUM STAR ---------- */
+.star-wrapper {
+  position: relative;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  width: 120px; height: 120px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.star-wrapper:hover { transform: scale(1.15); }
+
+.premium-star {
+  width: 40px; height: 40px;
+  filter: drop-shadow(0 0 15px var(--pink-bright)) drop-shadow(0 0 30px var(--pink-glow));
+  animation: pulseStar 3s infinite alternate;
+}
+@keyframes pulseStar {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+/* Ring that pings around the star */
+.star-ring {
+  position: absolute; inset: 0;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.15);
+  animation: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- GLITTER SPARKLES ---------- */
+.sparkle {
+  position: fixed; pointer-events: none; z-index: 30;
+  width: 12px; height: 12px; background: #fff;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  box-shadow: 0 0 10px var(--pink-bright);
+  mix-blend-mode: screen;
+  animation: fly 1s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes fly {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(180deg); opacity: 0; }
+}
+
+/* Intro sparkles from edges */
+.intro-sparkle {
+  animation: flyIntro 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes flyIntro {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+
+/* ---------- MODAL (Floating Text) ---------- */
+#modal {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(5, 1, 5, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+  opacity: 0; visibility: hidden; transition: 0.6s ease;
+  padding: 20px;
+}
+#modal.show { opacity: 1; visibility: visible; }
+
+#modal-text {
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  line-height: 1.8; color: var(--text-main);
+  text-align: center; max-width: 700px;
+  font-style: italic;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+  min-height: 180px;
+}
+#modal-text::after {
+  content: '✨'; color: var(--pink-bright); font-size: 0.8em;
+  margin-left: 5px; animation: blink 1s step-start infinite;
+}
+#modal-text.done::after { display: none; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#closeModal {
+  margin-top: 40px; padding: 12px 24px;
+  font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--text-muted); background: transparent; border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer; transition: 0.3s;
+  opacity: 0; pointer-events: none;
+}
+#closeModal.show { opacity: 1; pointer-events: auto; }
+#closeModal:hover { color: #fff; border-color: var(--pink-bright); }
+
+/* ---------- FINALE (Outro) ---------- */
+#outro {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  opacity: 0; visibility: hidden; transition: 2s ease; pointer-events: none;
+  background: var(--bg-dark);
+}
+#outro.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+.heart-svg {
+  width: 300px; height: 300px; margin-bottom: 30px;
+  filter: drop-shadow(0 0 20px var(--pink-bright));
+}
+.heart-path {
+  fill: transparent; stroke: var(--pink-bright); stroke-width: 3;
+  stroke-dasharray: 1000; stroke-dashoffset: 1000;
+  animation: drawHeart 4s ease-in-out forwards;
+}
+@keyframes drawHeart { to { stroke-dashoffset: 0; fill: rgba(255, 107, 158, 0.2); } }
+
+.final-title {
+  font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 500;
+  color: var(--pink-bright); text-shadow: 0 0 30px rgba(255, 107, 158, 0.6);
+  margin-bottom: 20px; letter-spacing: 0.05em; opacity: 0; transform: translateY(20px);
+  transition: 2s ease 2s;
+}
+.final-sub {
+  font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.4em;
+  text-transform: uppercase; color: var(--text-muted); opacity: 0;
+  transition: 2s ease 3s; line-height: 2;
+}
+#outro.show .final-title, #outro.show .final-sub { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <p class="intro-text" id="introText"></p>
+</div>
+
+<!-- SCROLL STORYBOOK -->
+<div id="scroll-container">
+  <!-- Pages will be injected here via JS -->
+  <div id="bg-dust"></div>
+</div>
+
+<!-- MODAL (Floating Text) -->
+<div id="modal">
+  <p id="modal-text"></p>
+  <button id="closeModal">Keep exploring</button>
+</div>
+
+<!-- OUTRO -->
+<div id="outro">
+  <svg class="heart-svg" viewBox="0 0 24 24">
+    <path class="heart-path" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+  </svg>
+  <h1 class="final-title">The Paradox of Us</h1>
+  <p class="final-sub">16 months of forever.<br>You are my endless beginning.</p>
+</div>
+
+<!-- AUDIO -->
+<audio id="bg-music" src="song16.mp3" loop preload="auto"></audio>
+
+<script>
+const moments = [
+  "The very first moment that started it all—meeting you and seeing your face for the very first time. It all happened all thanks to that unexpected rain that brought us together. It’s a memory I hold so close, knowing the universe literally had to pour water on us just to make sure our paths crossed. From the second I saw you, something shifted in me, and I knew you were going to change my entire world.",
+  "Then came the day you called me 'babee' for the very first time. It was a moment that melted me completely. Somehow, it was you who proposed to me, you were the very first one to say te amo. That day stands as one of the absolute best days of my life. You took the leap first, you claimed my heart, and I will forever be grateful that you were the brave one who spoke those words into existence.",
+  "It was the 19th of September, the day we met for the first time. The same day it was raining, almost like the sky was reminding us from where it all started. We ran to get to the shelter, and right there, you kissed my cheeks for the very first time. I kissed yours right back, and I gave you a beautiful bouquet. It was the most perfect full-circle moment, with the rain as our witness.",
+  "Also from the 19th of September—the way we were in the tower, just us talking, completely lost in our own little world. You were clicking my pictures and videos, we were comparing our heights, and I was holding your hands so tightly. Then we ate momos from each other's mouths, I was feeding you with my own hand. We were kissing and kissing and kissing so intensely, losing track of everything, and your back was hurting because of that. I would relive that exact moment a thousand times over.",
+  "Then there is the 5th of October, when I went to the airport to see you. You were sitting there quite alone and looking so scared. I came to you, I talked to you, I saw you, and I looked at you, trying to memorize every single detail. Before going, I partially hugged you. Wauu, I can still feel your head resting against mine. That brief connection is tattooed on my soul forever.",
+  "Do you remember the day you convinced your mother? It was nearly after 3 months of being together, and she finally agreed to our marriage. That day, I cried for the first time in front of you. I was so happy and emotional, and it felt like a massive, heavy burden was lifted right off my chest. I was so incredibly scared that your mother might object to me, and the sheer relief of her blessing us was overwhelming.",
+  "There was another massive relief when we checked our astro compatibility and it was good. We were compatible, of course we were, we were made for each other. You later revealed that if there had been consequences, you would have left me to protect us. That is why this memory is so important, because it was a big, big relief and it showed the immense depth of your love.",
+  "Then came the day my mom knew about you. She saw me kissing you through the screen, and I was so scared and panicked. After that, I convinced my mom, and she was also genuinely shocked that for the first time in my life, I was actually with a girl and truly in love. It was the moment our secret world started becoming our real one.",
+  "While I was away at a picnic, we used to call each other constantly. As I was away, I wasn't able to call you, so you called me anyway, and we talked. That was the first time when I openly said that nobody matters to me except you. You teasingly asked if I was lying, and I said nobody matters to me more than you, I love you more than anyone, not even my family comes before you. I could see the safe joy and pure relief in your eyes, you were absolutely ecstatic.",
+  "Exactly 8 months ago from today, we had a little argument. I was a bit angry, and you weren't angry with me at all. You were remorseful, and you were helping me to cool down. I finally cooled down, I apologized to you, and I cried a lot, a lot. I was so terrified to lose you, and I told you that. You didn't take that vulnerability to your advantage, you cared about me and consoled me. You held me through it.",
+  "Our dreaming part, where we always dreamed of what we will do and how we will make our house. Our pink-themed house with a small secret space just for us. A backyard garden where I promised you to plant all kinds of flowers for you by myself. A cozy balcony for us to chill. Our sweet home. It is the beautiful future we are building together.",
+  "When I got my first sales on my books and online classes, I was so, so glad to send you money for the very first time ever. You bought a pant, a one-piece, and you told me that was your favorite pant. I was so incredibly glad to finally give some gifts to my girl. Being able to provide for you, even in a small way, meant absolutely everything to me.",
+  "I have created so many websites for you, yet this one was different because you were worrying so much and stressing out. I created a website for you with calming music in the background and tens of bubbles floating around. Every bubble you touched gave messages that you are loved, I am proud of you, you are doing better than you think, you are not behind, you are just tired. You cried and told me that you exactly needed to hear those words, and the music, the calming one. You told me I just gave you exactly what you wanted. I was so happy to make that for you.",
+  "It is how you trust me more than anyone. It is not like you started to trust me more nowadays or whatsoever, you used to trust me fully from week 1. That is how much you trust me, and I am so grateful for you. I will always keep you feeling special and cherished, protecting that beautiful trust with everything I have.",
+  "It is about our commitment and care for each other. The absolute certainty that no matter what, we will always be together. Even though we may fight and argue, we will never stop loving and caring for each other. At the end of it all, it is just us loving and caring for each other. Nothing else matters.",
+  "Looking at the unexpected rain that brought us together, the first te amo, the tower, the airport hug, the tears, the pink house, the bubbles—time with you is a beautiful paradox. It feels like I have known you my whole life, and at the exact same time, it feels like we just met yesterday and shared our first kiss. Sixteen months have passed, and every single second has been the greatest privilege of my existence. You are my endless beginning, my eternal safe space, and my most beautiful reality."
+];
+
+// Elements
+const intro = document.getElementById('intro');
+const introText = document.getElementById('introText');
+const scrollContainer = document.getElementById('scroll-container');
+const bgDust = document.getElementById('bg-dust');
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modal-text');
+const closeModalBtn = document.getElementById('closeModal');
+const outro = document.getElementById('outro');
+const bgMusic = document.getElementById('bg-music');
+
+let currentIndex = 0;
+let hasPlayedMusic = false;
+
+// 1. CINEMATIC INTRO
+const introQuote = "Some infinities are too small to contain us.";
+let charIndex = 0;
+
+function typeIntro() {
+  if (charIndex < introQuote.length) {
+    introText.textContent += introQuote.charAt(charIndex);
+    charIndex++;
+    setTimeout(typeIntro, 70); 
+  } else {
+    setTimeout(() => {
+      intro.classList.add('fade-out');
+      scrollContainer.classList.add('show');
+      setTimeout(buildStorybook, 500); 
+    }, 2500); 
+  }
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    introText.classList.add('show');
+    typeIntro();
+  }, 500);
+});
+
+// 2. BUILD BACKGROUND DUST
+for (let i = 0; i < 80; i++) {
+  const dust = document.createElement('div');
+  dust.className = 'bg-star';
+  // Distribute across the entire scroll height (approx 1600vh)
+  dust.style.left = Math.random() * 100 + '%';
+  dust.style.top = Math.random() * 1600 + 'vh';
+  dust.style.animationDuration = (Math.random() * 3 + 2) + 's';
+  dust.style.animationDelay = Math.random() * 2 + 's';
+  bgDust.appendChild(dust);
+}
+
+// 3. BUILD THE 16 PAGES
+function buildStorybook() {
+  // Shooting sparkles from edges before stars appear
+  for(let i=0; i<40; i++) {
+    setTimeout(spawnIntroSparkle, i * 30);
+  }
+
+  setTimeout(() => {
+    moments.forEach((text, index) => {
+      const page = document.createElement('div');
+      page.className = 'page';
+      page.id = `page-${index}`;
+
+      // Premium SVG Star
+      const starWrapper = document.createElement('div');
+      starWrapper.className = 'star-wrapper';
+      
+      // The Ring
+      const ring = document.createElement('div');
+      ring.className = 'star-ring';
+
+      // The SVG Star
+      starWrapper.innerHTML = `
+        <svg class="premium-star" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="grad${index}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="50%" stop-color="#ffb6c1" />
+              <stop offset="100%" stop-color="#ff6b9e" />
+            </radialGradient>
+          </defs>
+          <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" fill="url(#grad${index})" />
+        </svg>
+      `;
+      starWrapper.appendChild(ring);
+
+      // Click Event
+      starWrapper.addEventListener('click', (e) => {
+        spawnBurst(e.clientX, e.clientY);
+        openModal(index);
+      });
+
+      page.appendChild(starWrapper);
+      scrollContainer.appendChild(page);
+    });
+  }, 1000);
+}
+
+// 4. INTRO SPARKLES
+function spawnIntroSparkle() {
+  const p = document.createElement('div');
+  p.className = 'sparkle intro-sparkle';
+  const size = Math.random() * 15 + 5;
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  
+  const edge = Math.floor(Math.random() * 4);
+  let x, y;
+  if(edge === 0) { x = Math.random() * window.innerWidth; y = -20; } 
+  else if(edge === 1) { x = window.innerWidth + 20; y = Math.random() * window.innerHeight; } 
+  else if(edge === 2) { x = Math.random() * window.innerWidth; y = window.innerHeight + 20; } 
+  else { x = -20; y = Math.random() * window.innerHeight; } 
+  
+  p.style.left = x + 'px';
+  p.style.top = y + 'px';
+  
+  const tx = (window.innerWidth / 2 - x) + (Math.random() * 200 - 100);
+  const ty = (window.innerHeight / 2 - y) + (Math.random() * 200 - 100);
+  p.style.setProperty('--tx', tx + 'px');
+  p.style.setProperty('--ty', ty + 'px');
+  
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1500);
+}
+
+// 5. CLICK BURST
+function spawnBurst(x, y) {
+  for(let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'sparkle';
+    const size = Math.random() * 8 + 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * 100 + 30;
+    p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+// 6. TYPEWRITER MODAL
+let typeTimeout;
+function typeText(text) {
+  clearTimeout(typeTimeout);
+  modalText.textContent = '';
+  modalText.classList.remove('done');
+  closeModalBtn.classList.remove('show');
+  
+  let idx = 0;
+  function type() {
+    if (idx < text.length) {
+      modalText.textContent += text.charAt(idx);
+      idx++;
+      typeTimeout = setTimeout(type, 25); 
+    } else {
+      modalText.classList.add('done');
+      closeModalBtn.classList.add('show');
+    }
+  }
+  type();
+}
+
+// 7. OPEN MODAL
+function openModal(index) {
+  currentIndex = index;
+
+  // Start music on first interaction
+  if (!hasPlayedMusic) {
+    bgMusic.volume = 0;
+    bgMusic.play().catch(e => console.log("Audio blocked"));
+    let vol = 0;
+    const fade = setInterval(() => {
+      if (vol < 0.5) { vol += 0.02; bgMusic.volume = vol; }
+      else clearInterval(fade);
+    }, 100);
+    hasPlayedMusic = true;
+  }
+
+  modal.classList.add('show');
+  setTimeout(() => typeText(moments[index]), 600);
+}
+
+// 8. CLOSE MODAL & SCROLL TO NEXT
+closeModalBtn.addEventListener('click', () => {
+  modal.classList.remove('show');
+  
+  if (currentIndex === 15) {
+    // It's the last star
+    closeModalBtn.textContent = "I love you";
+    setTimeout(triggerOutro, 1000);
+  } else {
+    // Scroll to next page smoothly
+    const nextPage = document.getElementById(`page-${currentIndex + 1}`);
+    if (nextPage) {
+      nextPage.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+});
+
+// 9. OUTRO
+function triggerOutro() {
+  scrollContainer.style.transition = 'opacity 2s ease';
+  scrollContainer.style.opacity = '0';
+  
+  setTimeout(() => {
+    scrollContainer.style.display = 'none';
+    outro.classList.add('show');
+  }, 2000);
+}
+</script>
+</body>
+</html>
